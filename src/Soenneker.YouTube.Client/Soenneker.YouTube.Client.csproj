@@ -44,7 +44,7 @@
     </ItemGroup>
 
     <ItemGroup>
-        <PackageReference Include="YoutubeExplode" Version="6.6.3" />
+        <PackageReference Include="YoutubeExplode" Version="6.6.4" />
         <PackageReference Include="Soenneker.Utils.HttpClientCache" Version="11.0.2168" />
     </ItemGroup>
 </Project>
