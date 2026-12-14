@@ -24,7 +24,8 @@ public sealed class YouTubeClientUtil : IYouTubeClientUtil
         _logger = logger;
         _httpClientCache = httpClientCache;
 
-        _client = new AsyncSingleton<YoutubeClient>(CreateClient);
+        _client = new AsyncSingleton<YoutubeClient>(this,
+            static (state, token) => ((YouTubeClientUtil)state).CreateClient(token));
     }
 
     private async ValueTask<YoutubeClient> CreateClient(CancellationToken cancellationToken)
