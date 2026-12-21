@@ -17,7 +17,7 @@ public sealed class YouTubeClientUtil : IYouTubeClientUtil
     private readonly AsyncSingleton<YoutubeClient> _client;
     private readonly IHttpClientCache _httpClientCache;
     private readonly ILogger<YouTubeClientUtil> _logger;
-    private readonly string _clientId = $"{nameof(YouTubeClientUtil)}:{Guid.NewGuid():N}";
+    private string? _clientId;
 
     public YouTubeClientUtil(ILogger<YouTubeClientUtil> logger, IHttpClientCache httpClientCache)
     {
@@ -32,6 +32,7 @@ public sealed class YouTubeClientUtil : IYouTubeClientUtil
     {
         _logger.LogInformation("Connecting to YouTube...");
 
+        _clientId ??= $"{nameof(YouTubeClientUtil)}:{Guid.NewGuid():N}";
         HttpClient httpClient = await _httpClientCache.Get(_clientId, cancellationToken: cancellationToken)
                                                       .NoSync();
 
@@ -47,7 +48,8 @@ public sealed class YouTubeClientUtil : IYouTubeClientUtil
     {
         _client.Dispose();
 
-        _httpClientCache.RemoveSync(_clientId);
+        if (_clientId is not null)
+            _httpClientCache.RemoveSync(_clientId);
     }
 
     public async ValueTask DisposeAsync()
@@ -55,7 +57,7 @@ public sealed class YouTubeClientUtil : IYouTubeClientUtil
         await _client.DisposeAsync()
                      .NoSync();
 
-        await _httpClientCache.Remove(_clientId)
-                              .NoSync();
+        if (_clientId is not null)
+            await _httpClientCache.Remove(_clientId).NoSync();
     }
 }
